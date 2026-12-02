@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilim Orayı</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#102b59,#1769aa,#52c5dc);
+ color:white;
+ min-height:100vh;
+}
+header{
+ text-align:center;
+ padding:25px 12px;
+ background:rgba(0,0,0,.2);
+}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0;color:#dcefff}
+.container{max-width:1100px;margin:auto;padding:18px}
+.welcome{
+ background:rgba(255,255,255,.13);
+ border:1px solid rgba(255,255,255,.25);
+ border-radius:20px;
+ padding:20px;
+ text-align:center;
+ margin-bottom:22px;
+}
+.welcome h2{margin-top:0}
+.subjects{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+}
+.subject{
+ background:white;
+ color:#17304d;
+ border-radius:17px;
+ overflow:hidden;
+ cursor:pointer;
+ box-shadow:0 5px 15px #001b3c55;
+ transition:.2s;
+}
+.subject:active{transform:scale(.97)}
+.subject img{
+ width:100%;
+ height:115px;
+ object-fit:cover;
+ display:block;
+}
+.subject h3{
+ text-align:center;
+ margin:12px 5px 14px;
+ font-size:16px;
+}
+button{
+ border:0;
+ background:#ffcf45;
+ color:#17304d;
+ padding:13px 20px;
+ border-radius:12px;
+ font-weight:bold;
+ cursor:pointer;
+ font-size:16px;
+}
+.screen{display:none}
+.screen.active{display:block}
+.panel{
+ background:white;
+ color:#17304d;
+ border-radius:20px;
+ padding:20px;
+ margin-top:15px;
+}
+.topline{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+ font-weight:bold;
+}
+.timer{
+ height:10px;
+ background:#dce7f3;
+ border-radius:20px;
+ margin:15px 0;
+ overflow:hidden;
+}
+#timerBar{
+ height:100%;
+ width:100%;
+ background:#17b978;
+ transition:width 1s linear;
+}
+#question{
+ font-size:20px;
+ font-weight:bold;
+ line-height:1.4;
+ margin:22px 0;
+}
+.answers{display:grid;gap:10px}
+.answer{
+ background:#eaf2fb;
+ border:2px solid #d5e4f5;
+ padding:13px;
+ border-radius:12px;
+ color:#17304d;
+ text-align:left;
+ width:100%;
+}
+.answer:disabled{opacity:.75}
+#feedback{font-weight:bold;min-height:24px;margin:14px 0}
+#result{text-align:center}
+.hero{
+ width:145px;
+ height:160px;
+ margin:10px auto;
+ animation:bob 1.5s infinite ease-in-out;
+}
+.hero svg{width:100%;height:100%}
+@keyframes bob{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-9px)}
+}
+.hero.celebrate{animation:jump .45s infinite alternate}
+@keyframes jump{to{transform:translateY(-25px) rotate(5deg)}}
+.resultScore{font-size:35px;font-weight:bold;color:#087dca}
+footer{text-align:center;padding:25px;color:#dcefff}
+@media(min-width:650px){
+ .subjects{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .subject img{height:150px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>📚 BILIM ORAYÍ</h1>
+ <p>Bilim — keleshektiń gilti!</p>
+</header>
+
+<div class="container">
+
+<section id="home" class="screen active">
+ <div class="welcome">
+  <h2>🌟 Bilim orayına xosh kelipsiz!</h2>
+  <p>Ózińizge unaǵan pándi tańlań hám bilimińizdi sınap kóriń.</p>
+  <b>12 pán • 10 soraw • 30 sekund</b>
+ </div>
+ <h2>📖 Pánlerdi tańlań</h2>
+ <div class="subjects" id="subjects"></div>
+</section>
+
+<section id="quiz" class="screen">
+ <div class="panel">
+  <div class="topline">
+   <span id="subjectName">Pán</span>
+   <span id="questionNumber">1 / 10</span>
+   <span>⭐ <span id="score">0</span></span>
+  </div>
+  <div class="timer"><div id="timerBar"></div></div>
+  <div id="timeText">30 sekund</div>
+  <div id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div id="feedback"></div>
+  <button id="nextBtn" onclick="nextQuestion()" style="display:none">Keyingi soraw ➜</button>
+ </div>
+</section>
+
+<section id="result" class="screen">
+ <div class="panel">
+  <h2>🏆 Nátiyjeńiz</h2>
+  <div class="hero" id="hero">
+   <svg viewBox="0 0 150 160" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="75" cy="48" r="34" fill="#ffcf9b"/>
+    <path d="M42 45 Q40 7 76 13 Q111 9 109 46 Q94 26 77 28 Q58 27 42 45" fill="#263b59"/>
+    <circle cx="63" cy="48" r="3" fill="#25344b"/>
+    <circle cx="87" cy="48" r="3" fill="#25344b"/>
+    <path id="mouth" d="M64 65 Q75 72 86 65" stroke="#9b4650" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M43 91 Q75 75 107 91 L120 150 L30 150 Z" fill="#20a7e8"/>
+    <path d="M44 98 L20 130 M106 98 L130 130" stroke="#ffcf9b" stroke-width="13" stroke-linecap="round"/>
+   </svg>
+  </div>
+  <div class="resultScore" id="finalScore">0 / 100 ball</div>
+  <h3 id="message">Jáne, taǵı háreket et!</h3>
+  <p id="correctText"></p>
+  <button onclick="goHome()">🏠 Bas bet</button>
+  <button onclick="restartQuiz()">🔄 Qaytadan islew</button>
+ </div>
+</section>
+
+</div>
+
+<footer>© 2026 Bilim Orayı | Bilim menen joqarıla!</footer>
+
+<script>
+const subjects = [
+{name:"Matematika",icon:"📐",image:"https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=600",questions:[
+["12 × 8 neshege teń?",["86","96","108","88"],1],
+["√144 neshege teń?",["10","11","12","14"],2],
+["2³ + 3² = ?",["15","17","18","20"],1],
+["15 tiń 20 procenti neshe?",["2","3","4","5"],1],
+["x + 7 = 19. x = ?",["10","11","12","13"],2],
+["5² − 4² = ?",["7","9","11","13"],1],
+["1/2 + 1/4 = ?",["1/4","2/4","3/4","1"],2],
+["3x = 27. x = ?",["6","7","8","9"],3],
+["200 diń 25 procenti neshe?",["25","40","50","75"],2],
+["9² = ?",["72","81","90","99"],1]
+]},
+{name:"Fizika",icon:"⚡",image:"https://images.unsplash.com/photo-1636466497217-26a8cbeaf0aa?w=600",questions:[
+["Kúshtiń ólshew birligi?",["Joul","Nyuton","Vatt","Paskal"],1],
+["Tezliktiń formulası?",["s/t","m×v","F×s","t/s"],0],
+["Tok kúshiniń birligi?",["Volt","Om","Amper","Vatt"],2],
+["Suw neshe gradusta qaynaýdı?",["50","80","100","120"],2],
+["Energiya birligi?",["Joul","Nyuton","Amper","Metr"],0],
+["Jaǵılıqtıń tezligi shama menen?",["300 km/s","300000 km/s","30 km/s","150 km/s"],1],
+["Massanıń birligi?",["Metr","Sekund","Kilogramm","Nyuton"],2],
+["Mexanikalıq jumıstıń formulası?",["F×s","m×v","s/t","U×I"],0],
+["Gravitaciya neni bildiredi?",["Tartılıs","Qızıw","Jaǵılıq","Dawıs"],0],
+["Temperaturanıń SI birligi?",["Kelvin","Metr","Joul","Nyuton"],0]
+]},
+{name:"Astronomiya",icon:"🪐",image:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600",questions:[
+["Jer qaysı juldız átirapında aylanadı?",["Sirius","Quyash","Vega","Polaris"],1],
+["Quyash sistemasında neshe planeta bar?",["7","8","9","10"],1],
+["Jerdiń tábiyiy joldası?",["Mars","Ay","Quyash","Venera"],1],
+["Eń úlken planeta?",["Jer","Mars","Yupiter","Merkuriy"],2],
+["Qızıl planeta?",["Venera","Mars","Saturn","Neptun"],1],
+["Quyash ne?",["Planeta","Juldız","Joldas","Asteroid"],1],
+["Sańlaqlı planeta?",["Saturn","Jer","Mars","Merkuriy"],0],
+["Jer Quyash átirapın qansha waqıtta bir aylanadı?",["1 kún","1 ay","1 jıl","10 jıl"],2],
+["Bizge eń jaqın juldız?",["Quyash","Sirius","Vega","Betelgeyze"],0],
+["Bizdiń galaktikamızdıń atı?",["Andromeda","Samannıń jolı","Orion","Úlken Ayıw"],1]
+]},
+{name:"Geometriya",icon:"📏",image:"https://images.unsplash.com/photo-1509228468518-180dd4864904?w=600",questions:[
+["Úshmúyeshlik múyeshleriniń qosındısı?",["90°","180°","270°","360°"],1],
+["Kvadrattıń neshe tárepi bar?",["3","4","5","6"],1],
+["Dóńgelek radiusı degen ne?",["Diametrdiń yarımı","Eki diametr","Perimetr","Maydan"],0],
+["Tuwrı múyesh neshe gradus?",["45°","90°","120°","180°"],1],
+["Perimetr neni bildiredi?",["Maydan","Tárepler qosındısı","Kólem","Radius"],1],
+["Kubtıń neshe jaǵı bar?",["4","5","6","8"],2],
+["Aylananiń uzınlıǵı formulası?",["2πr","πr²","a²","4a"],0],
+["Tórtmúyeshliktiń maydanı?",["a+b","2(a+b)","a×b","a²"],2],
+["Teń tárepli úshmúyeshliktiń hár bir múyeshi?",["45°","60°","90°","120°"],1],
+["Diametr radiusdan neshe ese úlken?",["2","3","4","5"],0]
+]},
+{name:"Ximiya",icon:"🧪",image:"https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600",questions:[
+["Suwdıń ximiyalıq formulası?",["CO2","H2O","O2","NaCl"],1],
+["Kislorodtıń belgisi?",["K","O","H","C"],1],
+["As duzınıń formulası?",["NaCl","H2O","CO2","HCl"],0],
+["Atom yadrosında neler bar?",["Elektron","Proton hám neytron","Tek elektron","Molekula"],1],
+["CO2 ne?",["Kislorod","Karbonat angidrid","Vodorod","Azot"],1],
+["Vodorodtıń belgisi?",["V","H","O","N"],1],
+["pH 7 qanday ortalıq?",["Kislotali","Siltili","Neytral","Záhárli"],2],
+["Temirdiń ximiyalıq belgisi?",["Te","T","Fe","Ir"],2],
+["Hawada eń kóp ushırasatuǵın gaz?",["Kislorod","Azot","CO2","Vodorod"],1],
+["Altınnıń belgisi?",["Ag","Au","Fe","Al"],1]
+]},
+{name:"Biologiya",icon:"🧬",image:"https://images.unsplash.com/photo-1530026405186-ed1f139313f8?w=600",questions:[
+["Hújeyreniń basqarıw orayı?",["Yadro","Membrana","Sitoplazma","Vakuola"],0],
+["Fotosintez qaysı organoidte júredi?",["Mitoxondriya","Xloroplast","Yadro","Ribosoma"],1],
+["Insan júregi neshe kameradan ibarat?",["2","3","4","5"],2],
+["Qannıń qızıl reńin ne beredi?",["Suw","Gemoglobin","Kalciy","May"],1],
+["Ósimlikler fotosintezde qaysı gazdı jutadı?",["Kislorod","Karbonat angidrid","Azot","Geliy"],1],
+["DNK neni saqlaydı?",["Tuwımlawlıq maǵlıwmatın","Suwdı","Maydı","Mineraldı"],0],
+["Insan denesindegi eń úlken aǵza?",["Júrek","Teri","Bawır","Ókpe"],1],
+["Ósimlik tamırınıń wazıypası?",["Suw hám mineral alıw","Gúl ashıw","Urıq tarqatıw","Miywe beriw"],0],
+["Nafas alıwda qaysı gaz kerek?",["Azot","Kislorod","Geliy","Vodorod"],1],
+["Qan aylanısınıń orayı?",["Miy","Júrek","Asqazan","Búyrek"],1]
+]},
+{name:"Informatika",icon:"💻",image:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=600",questions:[
+["HTML ne ushın qollanıladı?",["Web-bet dúzilisi","Súwret salıw","Esaplaw","Video montaj"],0],
+["CSS tiń wazıypası?",["Dizayn beriw","Maǵlıwmat saqlaw","Internet tarqatıw","Dawıs jazıw"],0],
+["JavaScript ne?",["Baǵdarlamalaw tili","Kompyuter bólegi","Brauzer","Operacion sistema"],0],
+["CPU ne?",["Processor","Monitor","Klaviatura","Sichqansha"],0],
+["RAM qanday yad?",["Tez yad","Turaqlı yad","Sırtqı yad","Optikalıq yad"],0],
+["1 bayt neshe bit?",["4","8","16","32"],1],
+["URL ne?",["Web-manzil","Parol","Baǵdarlama","Fayl túri"],0],
+["Acode ne?",["Kod redaktorı","Oyın","Brauzer","Kamera"],0],
+["Algoritm degen ne?",["Ámeller izbe-izligi","Súwret","Qurılma","Tarmaq"],0],
+["Internet ne?",["Dúnyalıq tarmaq","Tek baǵdarlama","Kompyuter","Yad"],0]
+]},
+{name:"Tariyx",icon:"🏛️",image:"https://images.unsplash.com/photo-1461360370896-922624d12aa1?w=600",questions:[
+["Ámir Temur qashan tuwılǵan?",["1336","1405","1220","1501"],0],
+["Jalaliddin Manguberdi kim bolǵan?",["Ásker basısı","Shayır","Alım","Sayaxatshı"],0],
+["Ullı Jipek jolı ne?",["Sawda jolı","Dárya","Taw","Mámleket"],0],
+["Mısır piramidaları kimler ushın qurılǵan?",["Perawınlar","Sawdagérler","Diyqanlar","Áskerler"],0],
+["Rim imperiyasınıń belgili qalası?",["Rim","Parij","London","Madrid"],0],
+["Ámir Temur mámleketiniń paytaxtı?",["Samarqand","Buxara","Xiywa","Tashkent"],0],
+["Áyyemgi jazıwlardıń biri?",["Mixxat","Latin","Kirill","Braille"],0],
+["Áliшер Nawayı qaysı ásirde jasaǵan?",["XV ásir","XII ásir","XIX ásir","XX ásir"],0],
+["Ózbekstan ǵárezsizligin qashan járiyaladı?",["1991","1992","1989","1995"],0],
+["Ullıbek kim bolǵan?",["Astronom hám hákim","Ásker basısı","Sawdagér","Súwretshi"],0]
+]},
+{name:"Huqıq",icon:"⚖️",image:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600",questions:[
+["Ózbekstan Konstituciyası qashan qabıl etilgen?",["1991","1992","1993","1995"],1],
+["Mámleket hákimiyatınıń deregi kim?",["Xalıq","Wázir","Sud","Policiya"],0],
+["Nızam shıǵarıwshı hákimiyat kimge tiyisli?",["Parlament","Sud","Húkimet","Máhálle"],0],
+["Ózbekstannıń paytaxtı?",["Samarqand","Tashkent","Buxara","Nókis"],1],
+["Huqıq degen ne?",["Májbúriy qaǵıydalar sisteması","Oyın","Kásip","Sport"],0],
+["Sudtıń wazıypası?",["Ádil sudlaw","Nızam jazıw","Salıq jıynaw","Bilim beriw"],0],
+["Konstituciya degen ne?",["Tiykarǵı nızam","Ápiwayı buyırıq","Oqıwlıq","Kelisim"],0],
+["Puqaralıq degen ne?",["Insan menen mámleket arasındaǵı huqıqıy baylanıs","Kásip","Jas","Mánzil"],0],
+["Nızam aldında kimler teń?",["Barlıq adamlar","Tek basshılar","Tek jaslar","Tek úlkenler"],0],
+["Insan huqıqları kimge tiyisli?",["Hár bir insanga","Tek úlkenlerge","Tek basshılarǵa","Tek studentlerge"],0]
+]},
+{name:"Inglis tili",icon:"🇬🇧",image:"https://images.unsplash.com/photo-1455390582262-044cdead277a?w=600",questions:[
+["Apple sóziniń awdarması?",["Alma","Almurt","Júzim","Anar"],0],
+["Book sóziniń awdarması?",["Dápter","Kitap","Qálem","Sumka"],1],
+["Go feyiliniń ótken máhál forması?",["Goed","Went","Goes","Going"],1],
+["I ___ a student.",["am","is","are","be"],0],
+["Child sóziniń kóplik túri?",["Childs","Children","Childes","Child"],1],
+["Good morning sóziniń awdarması?",["Qayırlı tań","Qayırlı tún","Sálem","Xosh"],0],
+["Hot sóziniń qarama-qarsısı?",["Warm","Cold","Big","Fast"],1],
+["He ___ football.",["play","plays","playing","are play"],1],
+["What is your name? sóziniń awdarması?",["Jasıńız neshede?","Atıńız kim?","Qay jerden siz?","Ne islep atırsız?"],1],
+["Three + four = ?",["Six","Seven","Eight","Nine"],1]
+]},
+{name:"Ádebiyat",icon:"📚",image:"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600",questions:[
+["Áliшер Nawayınıń belgili dástanı?",["Xamsa","Ótken kúnler","Mihrabdan shayan","Kesh hám kúndiz"],0],
+["Ótken kúnler shıǵarmasınıń avtorı kim?",["Abdulla Qadiri","Sholpan","Nawayı","Oybek"],0],
+["Qosıq degen ne?",["Kórkem sóylew túri","Ilimiy formula","Nızam","Karta"],0],
+["Ǵazal qanday janr?",["Lirik janr","Roman","Ertek","Gúrriń"],0],
+["Abdulla Qahhar kim bolǵan?",["Jazıwshı","Ásker basısı","Astronom","Sportshı"],0],
+["Sholpannıń shın atı kim?",["Abdulhamid Sulayman","Abdulla Qadiri","Oybek","Hamza"],0],
+["Roman qanday shıǵarma?",["Úlken epikalıq shıǵarma","Qısqa naqıl","Jumbaq","Maqal"],0],
+["Maqal degen ne?",["Xalıq danalıǵı","Roman","Dástan","Qosıq"],0],
+["Ertek qaysı túrge kiredi?",["Awızeki xalıq dóretiwshiligi","Ilimiy maqala","Nızam","Esabat"],0],
+["Babur qaysı shıǵarmanıń avtorı?",["Baburnama","Xamsa","Ótken kúnler","Qutadǵu bilig"],0]
+]},
+{name:"Rus tili",icon:"🇷🇺",image:"https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600",questions:[
+["Книга sóziniń awdarması?",["Kitap","Dápter","Qálem","Stol"],0],
+["Дом sóziniń awdarması?",["Úy","Mektep","Kóshe","Dárek"],0],
+["Я sóziniń awdarması?",["Men","Sen","Ol","Biz"],0],
+["Спасибо sóziniń awdarması?",["Raxmet","Sálem","Xosh","Ótinish"],0],
+["Красный sóziniń awdarması?",["Qızıl","Kók","Aq","Qara"],0],
+["Один + два = ?",["2","3","4","5"],1],
+["Школа sóziniń awdarması?",["Mektep","Úy","Kitap","Suw"],0],
+["Мама sóziniń awdarması?",["Ana","Áke","Apa","Aǵa"],0],
+["Большой sóziniń awdarması?",["Úlken","Kishi","Jańa","Eski"],0],
+["Здравствуйте sóziniń awdarması?",["Sálemetsiz be","Raxmet","Xosh","Keshiriń"],0]
+]}
+];
+
+const subjectsBox=document.getElementById("subjects");
+
+subjects.forEach((s,i)=>{
+ const card=document.createElement("div");
+ card.className="subject";
+ card.innerHTML=`<img src="${s.image}" alt="${s.name}" onerror="this.style.display='none'"><h3>${s.icon} ${s.name}</h3>`;
+ card.addEventListener("click",()=>startQuiz(i));
+ subjectsBox.appendChild(card);
+});
+
+let currentSubject=0;
+let currentQuestion=0;
+let points=0;
+let time=30;
+let timer=null;
+let answered=false;
+
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+function startQuiz(index){
+ currentSubject=index;
+ currentQuestion=0;
+ points=0;
+ document.getElementById("subjectName").textContent=subjects[index].name;
+ showScreen("quiz");
+ showQuestion();
+}
+
+function showQuestion(){
+ clearInterval(timer);
+ answered=false;
+
+ const q=subjects[currentSubject].questions[currentQuestion];
+
+ document.getElementById("questionNumber").textContent=(currentQuestion+1)+" / 10";
+ document.getElementById("score").textContent=points;
+ document.getElementById("question").textContent=q[0];
+ document.getElementById("feedback").textContent="";
+ document.getElementById("nextBtn").style.display="none";
+
+ const box=document.getElementById("answers");
+ box.innerHTML="";
+
+ q[1].forEach((answer,i)=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  btn.textContent=String.fromCharCode(65+i)+". "+answer;
+  btn.onclick=()=>checkAnswer(i);
+  box.appendChild(btn);
+ });
+
+ time=30;
+ updateTimer();
+
+ timer=setInterval(()=>{
+  time--;
+  updateTimer();
+
+  if(time<=0){
+   clearInterval(timer);
+   if(!answered){
+    answered=true;
+    document.getElementById("feedback").textContent="⏰ Waqıt tamamlandı!";
+    disableAnswers();
+    document.getElementById("nextBtn").style.display="inline-block";
+   }
+  }
+ },1000);
+}
+
+function updateTimer(){
+ document.getElementById("timeText").textContent=time+" sekund";
+ document.getElementById("timerBar").style.width=(time/30*100)+"%";
+}
+
+function disableAnswers(){
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+}
+
+function checkAnswer(index){
+ if(answered)return;
+
+ answered=true;
+ clearInterval(timer);
+
+ const correct=subjects[currentSubject].questions[currentQuestion][2];
+
+ if(index===correct){
+  points+=10;
+  document.getElementById("feedback").textContent="✅ Durıs! +10 ball";
+ }else{
+  document.getElementById("feedback").textContent="❌ Nadurıs juwap!";
+ }
+
+ document.getElementById("score").textContent=points;
+ disableAnswers();
+ document.getElementById("nextBtn").style.display="inline-block";
+}
+
+function nextQuestion(){
+ if(currentQuestion<9){
+  currentQuestion++;
+  showQuestion();
+ }else{
+  showResult();
+ }
+}
+
+function showResult(){
+ clearInterval(timer);
+ showScreen("result");
+
+ const correct=points/10;
+ document.getElementById("finalScore").textContent=points+" / 100 ball";
+ document.getElementById("correctText").textContent="Durıs juwaplar: "+correct+" / 10";
+
+ const hero=document.getElementById("hero");
+ const mouth=document.getElementById("mouth");
+
+ hero.className="hero";
+
+ let message="";
+
+ if(correct<=1){
+  message="Qapa bolma! Jáne bir márte sınap kór!";
+  mouth.setAttribute("d","M64 70 Q75 58 86 70");
+ }else if(correct<=4){
+  message="Jaqsı háreket! Jáne de tayarlan!";
+  mouth.setAttribute("d","M64 68 Q75 64 86 68");
+ }else if(correct===5){
+  message="Oylanıp kór, keyingi márte jaqsıraq boladı!";
+  mouth.setAttribute("d","M64 67 Q75 67 86 67");
+ }else if(correct<=8){
+  message="Ájayıp! Bilimiń jaqsı!";
+  mouth.setAttribute("d","M64 65 Q75 76 86 65");
+ }else{
+  message="Ála! Sen haqıyqıy bilimdan ekenseń!";
+  mouth.setAttribute("d","M64 62 Q75 83 86 62");
+  hero.classList.add("celebrate");
+ }
+
+ document.getElementById("message").textContent=message;
+}
+
+function goHome(){
+ clearInterval(timer);
+ showScreen("home");
+}
+
+function restartQuiz(){
+ startQuiz(currentSubject);
+}
+</script>
+
+</body>
+</html>
